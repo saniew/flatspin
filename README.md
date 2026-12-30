@@ -1,6 +1,6 @@
 # Flatspin
 
-**This icon is not 3D.** Flatspin turns a flat SVG icon like a solid object, with no 3D engine. No WebGL, no meshes, no dependencies. One file, about 200 lines, drawing one flat colour on a 2D canvas.
+**Your icons can do this.** Flatspin turns a flat SVG icon like a solid object, with no 3D engine. No WebGL, no meshes, no dependencies. One file, about 200 lines, drawing one flat colour on a 2D canvas.
 
 Made by Jakub Saniewski ([@JakubSaniew](https://x.com/JakubSaniew)) at [Boski](https://boski.com).
 
