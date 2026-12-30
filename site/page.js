@@ -1,5 +1,5 @@
 // The Flatspin page: one stage, one icon, a few switches. The engine is flatspin.js.
-const REPO = "";                                          // the public repository's address. While empty, the page says it is not public yet and offers no link to it.
+const REPO = "https://github.com/saniew/flatspin";                                          // the public repository's address. While empty, the page says it is not public yet and offers no link to it.
 const GROUND = "#F4F2EE", INK = "#181512";            // the panel and the icon
 const PERIOD = 3, TURN = [0.55, 2.35];                    // seconds per loop, and when in it the turn runs
 const HOLD = new URLSearchParams(location.search).has("deg") ? Number(new URLSearchParams(location.search).get("deg")) : null;   // ?deg=35 holds the icon at one angle, for a still
