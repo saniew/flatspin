@@ -24,6 +24,10 @@
 //   scale   rows per CSS pixel, 2 by default.
 // More for spin(): colour, ground (a fill behind the icon, none by default), period (seconds per
 // loop, 3), turn(t) (your own angle in degrees at t seconds).
+//   hover   true: the icon rests flat and makes one turn when the pointer comes over it.
+//   drag    true: the icon rests flat, turns under a finger or the mouse, and a flick keeps going
+//           and settles flat. Up-and-down swipes still scroll the page. Use either or both; with
+//           neither, the icon turns by itself in a loop.
 //
 // MIT License. Copyright (c) 2026 Jakub Saniewski, Boski.
 (function (root) {
@@ -220,16 +224,56 @@
     canvas.width = w * dpr; canvas.height = h * dpr;
     const ctx = canvas.getContext("2d"), ease = (x) => x * x * (3 - 2 * x), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const turn = opt.turn || ((t) => 360 * ease(Math.max(0, Math.min(1, ((t % period) - 0.25 * period) / (0.6 * period)))));
-    let on = true; const t0 = performance.now();
-    const frame = (now) => {
-      if (!on) return;
+    const paint = (deg) => {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (opt.ground) { ctx.fillStyle = opt.ground; ctx.fillRect(0, 0, canvas.width, canvas.height); } else ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.scale(dpr, dpr); icon.draw(ctx, w / 2, (h - icon.height) / 2, still ? 0 : turn((now - t0) / 1000), opt.colour || "#000");
-      if (!still) requestAnimationFrame(frame);
+      ctx.scale(dpr, dpr); icon.draw(ctx, w / 2, (h - icon.height) / 2, deg, opt.colour || "#000"); api.angle = deg;
     };
-    requestAnimationFrame(frame);
-    return { icon, stop() { on = false; } };
+    let on = true; const t0 = performance.now(), off = [];
+    const listen = (type, fn) => { canvas.addEventListener(type, fn); off.push(() => canvas.removeEventListener(type, fn)); };
+    const stop = () => { on = false; off.forEach((f) => f()); };
+    const api = { icon, stop, angle: 0 };                            // angle: where it is now, in degrees, for reading
+
+    if (!opt.hover && !opt.drag) {                                   // the default: it turns by itself, in a loop
+      const frame = (now) => { if (!on) return; paint(still ? 0 : turn((now - t0) / 1000)); if (!still) requestAnimationFrame(frame); };
+      requestAnimationFrame(frame);
+      return api;
+    }
+
+    // hover and drag: the icon rests flat and only moves when someone moves it
+    let deg = 0, from = 0, to = 0, start = 0, tau = 0, run = null, raf = 0, held = null, lastX = 0, lastT = 0, vel = 0;
+    const TURN = 900, GLIDE = 0.35;                                  // ms for the hover turn; how far a flick carries, in seconds of its speed
+    const frame = (now) => {
+      if (!on || !run) return;
+      const t = now - start;
+      if (run === "turn") { const k = Math.min(1, t / TURN); deg = from + (to - from) * ease(k); if (k === 1) run = null; }
+      else { const k = Math.min(1, t / 1000 / tau); deg = to - (to - from) * (1 - k) ** 3; if (k === 1) run = null; }      // starts at the flick's speed, slows to a stop
+      if (!run) deg = to = 0;                                          // every rest is the same flat front
+      paint(deg);
+      if (run) raf = requestAnimationFrame(frame);
+    };
+    const go = (kind, target, t) => { from = deg; to = target; tau = t; start = performance.now(); if (still) { run = null; deg = 0; paint(0); return; } cancelAnimationFrame(raf); run = kind; raf = requestAnimationFrame(frame); };
+    if (opt.hover) listen("pointerenter", (e) => { if (e.pointerType === "mouse" && !run && held === null && !still) go("turn", 360); });
+    if (opt.drag) {
+      canvas.style.touchAction = "pan-y"; canvas.style.cursor = "grab";       // a sideways drag turns the icon; up and down still scrolls the page
+      const perPx = 180 / Math.max(60, icon.reach * 2);                // dragging across the icon is half a turn
+      listen("pointerdown", (e) => { held = e.pointerId; run = null; lastX = e.clientX; lastT = e.timeStamp; vel = 0; canvas.setPointerCapture(held); canvas.style.cursor = "grabbing"; e.preventDefault(); });
+      listen("pointermove", (e) => {
+        if (e.pointerId !== held) return;
+        const d = (e.clientX - lastX) * perPx, dt = Math.max(1, e.timeStamp - lastT) / 1000;
+        vel = 0.6 * vel + 0.4 * (d / dt); deg += d; lastX = e.clientX; lastT = e.timeStamp; paint(deg);
+      });
+      const drop = (e) => {
+        if (e.pointerId !== held) return;
+        held = null; canvas.style.cursor = "grab";
+        if (e.timeStamp - lastT > 80) vel = 0;                         // it was held still before letting go
+        const v = Math.max(-2400, Math.min(2400, vel)), rest = Math.round((deg + v * GLIDE) / 360) * 360;   // glide on, then come to rest flat
+        go("glide", rest, Math.abs(v) > 60 ? Math.max(0.3, Math.min(1.4, 3 * (rest - deg) / v)) : 0.3);
+      };
+      listen("pointerup", drop); listen("pointercancel", drop);
+    }
+    paint(0);
+    return api;
   }
   root.flatspin = { load, spin };
 })(typeof window !== "undefined" ? window : globalThis);

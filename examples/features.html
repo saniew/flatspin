@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flatspin: icons in a feature section</title>
+<!-- Serve this folder's parent over http (for example: npx serve ..) so the page may read the SVG files. -->
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #181512; background: #fff; }
+  section { max-width: 960px; margin: 0 auto; padding: 96px 24px; }
+  h2 { font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 500; margin: 0 0 56px; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 48px; }
+  .features canvas { display: block; width: 64px; height: 64px; margin-bottom: 20px; }
+  h3 { font-size: 18px; font-weight: 500; margin: 0 0 6px; }
+  p { margin: 0; color: #6E6861; }
+</style>
+<section>
+  <h2>Everything you need.</h2>
+  <div class="features">
+    <div><canvas data-icon="lightning.svg" aria-hidden="true"></canvas><h3>Fast</h3><p>Pages load before you notice them loading.</p></div>
+    <div><canvas data-icon="heart.svg" data-round aria-hidden="true"></canvas><h3>Loved</h3><p>People come back to it without being asked.</p></div>
+    <div><canvas data-icon="key.svg" aria-hidden="true"></canvas><h3>Private</h3><p>Your data stays yours, and only you hold the key.</p></div>
+  </div>
+</section>
+<script src="../flatspin.js"></script>
+<script>
+  // Each icon rests flat. It makes one turn when the pointer comes over it, and it can be
+  // grabbed and flicked. On a phone a sideways swipe turns it; up and down still scrolls.
+  for (const canvas of document.querySelectorAll("canvas[data-icon]")) {
+    fetch(canvas.dataset.icon).then((r) => r.text()).then((svg) =>
+      flatspin.spin(canvas, svg, { size: 44, colour: "#181512", hover: true, drag: true, round: "round" in canvas.dataset }));
+  }
+</script>
