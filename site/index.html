@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flatspin</title>
+<meta name="description" content="Drop in a flat SVG. It turns like a solid thing, with no 3D engine. A free agent skill and a one-file engine.">
+<!-- Sharing preview: the page's public address. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flatspin">
+<meta property="og:title" content="This icon is not 3D.">
+<meta property="og:description" content="Drop in a flat SVG. It turns like a solid thing, with no 3D engine.">
+<meta property="og:url" content="https://www.boski.com/flatspin">
+<meta property="og:image" content="https://www.boski.com/flatspin/thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The words This icon is not 3D, above one flat key shown at seven angles of a turn.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@JakubSaniew">
+<meta name="twitter:image" content="https://www.boski.com/flatspin/thumb.png">
+<style>
+@font-face{font-family:Apfel;src:url("ApfelGrotezk-Mittel.woff2") format("woff2");font-weight:400;font-display:swap}
+:root{--ink:#181512;--secondary:#6E6861;--paper:#FFFFFF;--mist:#F4F2EE;--line:#DDD9D2;--out:cubic-bezier(0.22,1,0.36,1);--m:32px}
+*{box-sizing:border-box;margin:0}
+html{background:var(--paper)}
+body{font-family:Apfel,ui-sans-serif,system-ui,sans-serif;font-weight:400;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.4}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:2px}
+.lnk,.btn{white-space:nowrap}
+.lnk{line-height:1;border-bottom:1px solid var(--line);padding-bottom:4px;transition:border-color .15s,color .15s}
+.lnk:hover,.lnk[aria-pressed=true]{border-color:var(--ink)}
+.lnk[aria-pressed=false]{color:var(--secondary);border-color:transparent}
+.lnk[aria-pressed=false]:hover{color:var(--ink)}
+.btn{height:48px;padding:0 22px;border-radius:24px;background:var(--ink);color:var(--paper);font-size:16px;line-height:48px;transition:background-color .15s,transform .35s var(--out)}
+.btn:hover{background:#2E2A26}
+.btn:active{transform:scale(.96);transition-duration:.05s}
+
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:88px;font-size:16px;line-height:1}
+.top .logo{display:block;transition:transform .35s var(--out)}
+.top .logo:active{transform:scale(.96);transition-duration:.05s}
+.top img{height:26px;width:auto;display:block}
+.top .r{text-align:right}
+.col{max-width:calc(440px + 2 * var(--m));margin:0 auto;padding:0 var(--m)}
+.say{display:grid;gap:16px;padding-top:24px}
+h1,.get h2{font-weight:400;font-size:64px;line-height:.94;letter-spacing:-.04em}
+.lede{font-size:20px;line-height:1.3;color:var(--secondary);max-width:17em;text-wrap:balance}
+.panel{position:relative;margin-top:32px;height:400px;border-radius:24px;background:var(--mist);display:grid;grid-template-rows:1fr auto;overflow:hidden;transition:box-shadow .15s}
+.panel.over{box-shadow:inset 0 0 0 2px var(--ink)}
+.stage{position:relative;min-height:0;cursor:grab;touch-action:pan-y}
+.stage.grab{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.note{position:absolute;left:20px;top:20px;font-size:14px;line-height:1;color:var(--secondary);opacity:0;transition:opacity .2s;pointer-events:none}
+.note.on{opacity:1}
+.ctl{padding:0 16px 20px;display:grid;gap:20px;min-width:0}
+.icons{display:flex;justify-content:space-between;padding:0 6px}
+.icons button{width:24px;height:24px;color:#C4BFB6;transition:color .15s,transform .35s var(--out)}
+.icons button:hover{color:var(--secondary)}
+.icons button:active{transform:scale(.9);transition-duration:.05s}
+.icons button[aria-pressed=true]{color:var(--ink)}
+.icons svg{width:24px;height:24px;display:block}
+.ctl .btn{width:100%;text-align:center}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;font-size:16px}
+.ctl .acts{padding:0 6px}
+.acts .grow{flex:1}
+.how{margin-top:120px;display:grid;gap:32px}
+.how h2{font-weight:400;font-size:64px;line-height:.94;letter-spacing:-.04em}
+.shows{display:grid;gap:48px}
+.steps{display:grid;gap:24px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:var(--m)}
+.show{border-top:1px solid var(--ink);padding-top:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.show canvas{width:100%;height:150px;display:block;margin-bottom:8px}
+.show h3{font-weight:400;font-size:16px;line-height:1.4}
+.show p{font-size:16px;line-height:1.4;color:var(--secondary)}
+.steps .show{grid-template-columns:120px 1fr;column-gap:20px}
+.steps .show canvas{grid-row:1/4;width:120px;height:120px;margin:0}
+.steps .show h3{align-self:end}
+.get{margin-top:120px;display:grid;gap:32px}
+.way{border-top:1px solid var(--ink);padding-top:16px;display:grid;gap:20px;align-content:start;min-width:0}
+.ways{display:grid;gap:48px}
+.way h3{font-weight:400;font-size:20px;line-height:1.3}
+.way p{font-size:20px;line-height:1.3;color:var(--secondary)}
+.way pre{margin:0;font:13px/1.6 "Space Mono",ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.off{color:#B5B0A8;line-height:1}
+.und{border-bottom:1px solid var(--line);transition:border-color .15s}
+.und:hover{border-color:var(--secondary)}
+.foot{margin-top:120px;padding:16px 0 var(--m);border-top:1px solid var(--line);display:grid;gap:8px;font-size:14px;color:var(--secondary)}
+@media (max-width:760px){:root{--m:20px}.top{height:64px;font-size:14px}.top img{height:24px}
+ .say{padding-top:8px;gap:14px}h1,.get h2{font-size:44px}.lede,.way p,.way h3{font-size:16px;line-height:1.4}
+ .panel{margin-top:24px;height:min(52svh,400px);min-height:330px}.get,.foot,.how{margin-top:72px}.how h2{font-size:44px}}
+@media (min-width:900px){
+ .col{max-width:calc(1080px + 2 * var(--m))}
+ .hero{display:grid;grid-template-columns:1fr 560px;gap:var(--m);align-items:start;padding-top:24px}
+ .say{padding-top:0;gap:24px}h1,.get h2{font-size:80px}
+ .panel{margin-top:0}
+ .get,.how{grid-template-columns:1fr 560px;gap:var(--m)}
+ .how h2{font-size:80px}
+ .steps{grid-template-columns:1fr 1fr 1fr;gap:var(--m)}
+ .steps .show{grid-template-columns:1fr;column-gap:0}
+ .steps .show canvas{grid-row:auto;width:100%;height:130px;margin-bottom:8px}
+ .steps .show h3{align-self:auto}
+ .ways{grid-template-columns:1fr 1fr;gap:var(--m)}
+ .way p,.way h3{font-size:16px;line-height:1.4}
+ .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="col">
+  <div class="top"><span>Flatspin</span><a class="logo" href="https://boski.com" aria-label="Boski"><img src="boski-logo.svg" alt="Boski" width="87" height="26"></a><span class="r"><a class="lnk" href="#get">Get the skill</a></span></div>
+  <div class="hero">
+  <div class="say">
+    <h1>This icon<br>is not 3D.</h1>
+    <p class="lede">Drop in a flat SVG. It turns like a solid thing, with no 3D engine.</p>
+  </div>
+  <div class="panel" id="panel">
+    <div class="stage" id="stage"><canvas id="view" aria-label="The icon, turning"></canvas></div>
+    <div class="note" id="note" role="status"></div>
+    <div class="ctl">
+      <div class="icons" id="tiles"></div>
+      <button class="btn" id="pick">Choose an SVG</button>
+      <input type="file" id="file" accept=".svg,image/svg+xml" hidden>
+      <div class="acts"><button class="lnk" id="plate" aria-pressed="true">Plate</button><button class="lnk" id="round" aria-pressed="false">Round</button><span class="grow"></span><button class="lnk" id="save">Save video</button></div>
+    </div>
+  </div>
+  </div>
+  <section class="how" id="how">
+    <h2>How it works.</h2>
+    <div class="shows">
+      <div class="steps">
+        <div class="show"><canvas id="h1" aria-hidden="true"></canvas><h3>Rows</h3><p>The icon is cut into flat rows. Rows are all that is drawn.</p></div>
+        <div class="show"><canvas id="h2" aria-hidden="true"></canvas><h3>Depth</h3><p>Each row gets a depth, from how thick the shape is there.</p></div>
+        <div class="show"><canvas id="h3" aria-hidden="true"></canvas><h3>Turn</h3><p>Turning only changes how wide each row is.</p></div>
+      </div>
+      <div class="modes">
+        <div class="show"><canvas id="m1" aria-hidden="true"></canvas><h3>Plate</h3><p>One thickness everywhere. Reads for any icon.</p></div>
+        <div class="show"><canvas id="m2" aria-hidden="true"></canvas><h3>Round</h3><p>As deep as it is wide. For soft, solid shapes only.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="get" id="get">
+    <h2>Get it.</h2>
+    <div class="ways">
+    <div class="way"><h3>For your agent</h3><p>Flatspin is a skill. Hand it to Claude Code, Cursor or any agent that reads skills, with your SVG.</p>
+      <div class="acts"><button class="lnk" id="copySkill">Copy the skill</button><button class="lnk" id="copyPrompt">Copy a prompt</button></div></div>
+    <div class="way"><h3>For developers</h3><p>One file, 200 lines, no dependencies. MIT.</p>
+      <pre id="code">flatspin.spin(canvas, svgText)</pre>
+      <div class="acts"><button class="lnk" id="getEngine">Download flatspin.js</button><button class="lnk" id="copyCode">Copy the code</button><a class="lnk" id="repo">Repository</a></div></div>
+    </div>
+  </section>
+  <div class="foot"><span>Flatspin by <a class="und" href="https://x.com/JakubSaniew">Jakub Saniewski</a>, <a class="und" href="https://boski.com">Boski</a>. The code is MIT. The Boski name and logo are not.</span><span>Sample icons by Phosphor, MIT. Set in Apfel Grotezk, OFL. Your SVG never leaves this page.</span></div>
+</div>
+<script src="../flatspin.js"></script>
+<script src="samples.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

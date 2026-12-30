@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Flatspin: the smallest example</title>
+<!-- Serve this folder's parent over http (for example: npx serve ..) so the page may read the SVG file. -->
+<body style="margin:0;display:grid;place-items:center;height:100vh;background:#F4F2EE">
+<canvas id="icon" style="width:320px;height:320px"></canvas>
+<script src="../flatspin.js"></script>
+<script>
+  fetch("star.svg").then((r) => r.text()).then((svg) =>
+    flatspin.spin(document.getElementById("icon"), svg, { size: 200, colour: "#181512" }));
+</script>
